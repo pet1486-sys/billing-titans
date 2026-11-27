@@ -141,8 +141,103 @@
                 break-after: page !important;
             }
         }
+        @media screen { .preview-focused { outline: 3px solid #2563eb; outline-offset: 2px; } .a4-page-preview { scroll-margin-top: 100px; } }
+    
+        @media screen and (min-width: 1024px) {
+            #billSidebar { position: sticky; top: var(--bill-header-height, 76px); align-self: flex-start; max-height: calc(100dvh - var(--bill-header-height, 76px) - 12px); overflow-y: auto; flex-shrink: 0; scrollbar-width: thin; }
+            #billSelectList { max-height: 48vh; }
+            .a4-page { scroll-margin-top: calc(var(--bill-header-height, 76px) + 12px); }
+        }
+        @media screen and (max-width: 1023px) {
+            .a4-page { scroll-margin-top: calc(var(--bill-header-height, 76px) + 12px); }
+        }
+        #printActionBtn:disabled { opacity: .5; cursor: not-allowed; }
+        @media screen and (min-width:1024px) { #billSelectList { max-height: max(180px, calc(100dvh - var(--bill-header-height, 76px) - 290px)); } }
+    
+        @media screen {
+            #printArea { display:none !important; }
+            .current-bill { outline:2px solid #2563eb; outline-offset:-2px; }
+            #previewToolbar button:disabled { opacity:.35; cursor:not-allowed; }
+        }
+        @media screen and (min-width:1024px) {
+            html,body { height:100%; overflow:hidden; }
+            body { min-height:0 !important; height:100dvh; }
+            header,#workspaceImport { flex-shrink:0; }
+            #workspaceImport { max-height:40dvh; overflow:auto; }
+            #workspaceMain { min-height:0; overflow:hidden; padding-top:12px; }
+            #billSidebar { position:static; top:auto; align-self:stretch; max-height:none; overflow:hidden; display:flex; flex-direction:column; }
+            #billSidebar > div { min-height:0; flex:1; display:flex; flex-direction:column; }
+            #billSidebar > div > :not(#billSelectList) { flex-shrink:0; }
+            #billSelectList { flex:1; min-height:0; max-height:none !important; overflow-y:auto; overscroll-behavior:contain; }
+            #billPreviewPane { min-height:0; overflow:hidden; }
+            #previewToolbar { flex-shrink:0; }
+            #singlePreview { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
+            #singlePreview .mobile-preview-wrapper { min-width:fit-content; }
+        }
+        @media print { #singlePreview { display:none !important; } }
     </style>
-</head>
+
+<style>
+@media screen {
+ #singlePreview { overflow:hidden !important; width:100%; }
+ #singlePreview .mobile-preview-wrapper { position:relative; display:block; min-width:0 !important; overflow:hidden; width:100%; }
+ #singlePreview .a4-page-preview { position:absolute; left:50%; top:0; width:210mm; min-width:210mm; margin:0 !important; transform-origin:top center; transform:translateX(-50%) scale(var(--fit-scale, .5)); }
+}
+@media screen and (min-width:1024px) {
+ #singlePreview { flex:1; min-height:0; }
+ #singlePreview .mobile-preview-wrapper { height:100%; }
+}
+</style>
+<style>
+@media screen {
+ #workspaceImport {max-height:none;overflow:visible;}
+ #workspaceImport,#workspaceMain,header > div {max-width:1600px;}
+ #singlePreview .a4-page-preview {min-height:0;height:auto;padding:8mm 10mm;}
+ #singlePreview .a4-page-preview > div {height:auto;}
+ #singlePreview .mobile-preview-wrapper {background:white;border:1px solid #e2e8f0;border-radius:10px;}
+ #previewToolbar {max-width:none;}
+}
+@media screen and (min-width:1024px){
+ #billSidebar {width:35%;flex:0 0 35%;}
+ #workspaceMain {gap:16px;padding-top:8px;}
+ #workspaceImport {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;}
+ #workspaceImport > details {margin-top:0;}
+ #workspaceImport > details:first-child > div {align-items:start;}
+ #workspaceImport #embeddedSkuStatus {margin-bottom:4px;}
+ #workspaceImport #skuInputName:empty {display:none;}
+}
+</style><style>
+#modalItemsContainer .item-row.missing-base-price { background: #fffbeb; border-color: #f59e0b; }
+#modalItemsContainer .missing-base-price .item-price { background: #fef3c7; border: 2px solid #eab308; }
+#modalItemsContainer .missing-price-label { color: #92400e; font-weight: 700; font-size: 12px; }
+</style>
+<style>
+@media screen {
+#billSidebar > div {padding:10px 12px;}
+#billSidebar > div > * + * {margin-top:6px !important;}
+#billSummaryBadge {gap:5px;}
+#billSummaryBadge button {display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 9px;min-height:34px;}
+#billSummaryBadge.hidden {display:none;}
+#billSummaryBadge button > span:nth-child(2) {margin-top:0;gap:6px;white-space:nowrap;font-size:13px;}
+#billSummaryBadge #allFilterBtn {min-height:40px;}
+#billSummaryBadge #allFilterBtn > span:nth-child(2) {font-size:17px;}
+#billSummaryBadge button > span:nth-child(3) {display:none;}
+#billSelectList > div {padding:6px 9px;}
+#billSelectList > div + div {margin-top:5px;}
+#billSelectList .bill-row-meta {line-height:1.35;}
+#billSelectList .bill-row-meta > span {margin-right:0;}
+}
+</style><style>@media screen {
+#workspaceImport {display:block;max-height:none;overflow:visible;position:relative;z-index:20;}
+.import-toolbar {display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:white;border:1px solid #e2e8f0;border-radius:12px;padding:8px 12px;min-height:54px;}
+.order-tools,.sku-tools {display:flex;align-items:center;gap:10px;min-width:0;}
+.order-tools {flex:1 1 300px;}.order-meta {display:flex;flex-direction:column;min-width:0;max-width:340px;}
+.sku-tools {flex:0 1 auto;flex-wrap:wrap;}
+#workspaceImport #embeddedSkuStatus {margin:0;padding:0;border:0;background:transparent;display:block;font-size:12px;}
+#companySettings {position:relative;flex-shrink:0;}.company-toggle {cursor:pointer;list-style:none;font-size:12px;color:#475569;padding:6px 8px;border-left:1px solid #e2e8f0;white-space:nowrap;}.company-toggle::-webkit-details-marker {display:none;}
+.company-popover {position:absolute;right:0;top:calc(100% + 8px);width:min(320px,85vw);padding:14px;background:white;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 8px 24px #0f172a22;z-index:30;}
+@media(max-width:700px){.order-tools {flex-basis:100%;}.sku-tools {flex:1;}.import-toolbar {gap:8px;}}
+}</style></head>
 <body class="min-h-screen flex flex-col">
 
     <!-- Navigation Bar -->
@@ -162,119 +257,76 @@
                 <button onclick="openCreateModal()" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center justify-center shadow-sm">
                     <i class="fa-solid fa-plus mr-1.5"></i> สร้างบิลใหม่
                 </button>
-                <button onclick="triggerPrint()" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center justify-center shadow-md">
-                    <i class="fa-solid fa-print mr-1.5 sm:mr-2"></i> พิมพ์ / Save PDF
+                <button id="printAllBtn" disabled onclick="triggerPrintAll()" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-print mr-1.5"></i><span id="printAllLabel">พิมพ์ทั้งหมด 0 บิล</span>
+                </button>
+                <button id="printActionBtn" disabled onclick="triggerPrint()" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-print mr-1.5 sm:mr-2"></i> <span id="printActionLabel">สั่งพิมพ์ 0 บิล</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Container -->
-    <div class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col lg:flex-row gap-5">
-
-        <!-- Sidebar / Control Panel -->
-        <aside class="w-full lg:w-80 space-y-4 no-print">
-            
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">ผู้ออกบิล / ผู้ขาย</h3>
+<section id="workspaceImport" class="no-print w-full mx-auto px-3 sm:px-6 pt-2">
+<div class="import-toolbar">
+ <div class="order-tools"><input type="file" id="excelOrderInput" accept=".xlsx,.xls,.csv" class="sr-only" aria-label="นำเข้าออเดอร์"><button type="button" onclick="document.getElementById('excelOrderInput').click()" class="rounded-lg px-4 py-2 text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"><i class="fa-solid fa-file-arrow-up mr-2"></i>นำเข้าออเดอร์</button><div class="order-meta"><span id="importSummary" class="text-xs text-slate-600">เลือกไฟล์ออเดอร์เพื่อเริ่มต้น</span><span id="excelOrderInputName" class="text-[11px] text-slate-500 truncate" title=""></span><span id="excelOrderStatus" class="hidden" aria-hidden="true"></span></div></div>
+ <div class="sku-tools"><div id="embeddedSkuStatus" class="text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลด SKU.xlsx</div><input type="file" id="skuInput" accept=".xlsx,.xls,.csv" class="sr-only" aria-label="อัปเดตราคา"><button type="button" onclick="document.getElementById('skuInput').click()" class="rounded-md px-2 py-1 text-xs border border-slate-200 text-slate-600 hover:bg-slate-100 whitespace-nowrap"><i class="fa-solid fa-rotate mr-1"></i>อัปเดตราคา</button><span id="skuInputName" hidden></span><span id="skuStatus" class="hidden"></span></div>
+ <details id="companySettings">
+                <summary class="company-toggle" title="ข้อมูลบริษัท / ผู้ขาย"><i class="fa-solid fa-gear"></i> ข้อมูลบริษัท</summary>
+                <div class="company-popover">
                 <div class="text-sm font-bold text-slate-800">บริษัท ไททันส์เกน จำกัด</div>
                 <div class="text-xs text-slate-500 mt-1 leading-relaxed">
                     21 ซอย 1 ถนนพหลโยธิน ตำบลปากเพรียว อำเภอเมืองสระบุรี จ.สระบุรี 18000<br>
                     <span class="font-semibold text-slate-700">โทร:</span> 064-921-8415
                 </div>
-            </div>
-
-            <!-- File Upload Section -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">นำเข้าข้อมูลไฟล์</h3>
-                
-                <!-- 1. Excel Order File Input -->
-                <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">1. อัปโหลด Excel ออเดอร์ (Export Data)</label>
-                    <input type="file" id="excelOrderInput" accept=".xlsx, .xls, .csv" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-slate-200 rounded-lg"/>
-                    <p id="excelOrderStatus" class="mt-1 text-[11px] text-emerald-600 hidden"><i class="fa-solid fa-check"></i> โหลดข้อมูลออเดอร์จาก Excel แล้ว</p>
                 </div>
+            </details></div></section>
 
-                <!-- 2. Embedded SKU File Status & Manual Upload Option -->
-                <div class="pt-2 border-t border-slate-100">
-                    <label class="block text-xs font-medium text-slate-700 mb-1">2. ตาราง SKU & ราคา</label>
-                    
-                    <div id="embeddedSkuStatus" class="text-[11px] p-2 bg-slate-50 rounded-lg border border-slate-200 mb-2 flex items-center justify-between">
-                        <span class="text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังโหลด sku.xlsx ...</span>
-                    </div>
+    <!-- Main Content Container -->
+    <div id="workspaceMain" class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col lg:flex-row gap-5">
 
-                    <div class="mt-1">
-                        <span class="text-[10px] text-slate-400 block mb-1">หรืออัปโหลดไฟล์ SKU ใหม่ทับราคาเดิม:</span>
-                        <input type="file" id="skuInput" accept=".xlsx, .xls, .csv" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-lg"/>
-                        <p id="skuStatus" class="mt-1 text-[11px] text-emerald-600 font-medium hidden"><i class="fa-solid fa-circle-check"></i> อัปเดตราคาจากไฟล์ใหม่เรียบร้อยแล้ว</p>
-                    </div>
-
-                    <!-- กล่องแจ้งเตือนรายการสินค้าที่ไม่พบในตาราง SKU -->
-                    <div id="skuWarningAlert" class="mt-2 text-[11px] p-2 bg-amber-50 text-amber-800 rounded-lg border border-amber-200 hidden">
-                        <div class="font-bold flex items-center gap-1 mb-1 text-amber-900">
-                            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> พบสินค้าไม่มีในตาราง SKU (<span id="missingSkuCount">0</span> รายการ)
-                        </div>
-                        <ul id="missingSkuList" class="list-disc pl-4 space-y-0.5 max-h-24 overflow-y-auto text-[10px] text-amber-700"></ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Layout Options -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">รูปแบบกระดาษพิมพ์</h3>
-                <div class="grid grid-cols-2 gap-2">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="layoutMode" value="full" checked onchange="changeLayoutMode('full')" class="peer hidden">
-                        <div class="p-2.5 text-center rounded-lg border border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/50 peer-checked:text-blue-700 transition">
-                            <i class="fa-solid fa-file text-lg mb-1 block"></i>
-                            <span class="text-xs font-medium">A4 เต็มหน้า (1 บิล)</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="layoutMode" value="half" onchange="changeLayoutMode('half')" class="peer hidden">
-                        <div class="p-2.5 text-center rounded-lg border border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/50 peer-checked:text-blue-700 transition">
-                            <i class="fa-solid fa-file-lines text-lg mb-1 block"></i>
-                            <span class="text-xs font-medium">A4 ครึ่งหน้า (2 บิล)</span>
-                        </div>
-                    </label>
-                </div>
-            </div>
-
+        <!-- Sidebar / Control Panel -->
+        <aside id="billSidebar" class="w-full lg:w-80 space-y-4 no-print">
+            
             <!-- Bill Selector Filter -->
             <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">เลือกรายการบิลพิมพ์</h3>
-                    <button onclick="toggleSelectAll()" id="selectAllBtn" class="text-xs text-blue-600 hover:underline font-medium">
-                        เลือกทั้งหมด
-                    </button>
-                </div>
+                <h3 class="text-sm font-bold text-slate-800">เลือกรายการบิลพิมพ์</h3>
                 
-                <!-- สรุปจำนวนยอดโอนและยอดส่วนลด -->
-                <div id="billSummaryBadge" class="flex items-center gap-2 text-[11px] font-medium pt-1 border-t border-slate-100 hidden">
-                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                        <i class="fa-solid fa-circle-check text-[10px]"></i> โอน <span id="paidCount">0</span>
-                    </span>
-                    <span class="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                        <i class="fa-solid fa-tags text-[10px]"></i> ส่วนลด <span id="discountCount">0</span>
-                    </span>
-                </div>
-
-                <div id="billSelectList" class="space-y-2 max-h-60 sm:max-h-72 overflow-y-auto touch-scroll pr-1"></div>
+                <div id="billSummaryBadge" class="grid grid-cols-2 gap-2 hidden">
+<button type="button" id="allFilterBtn" onclick="filterBills('all')" aria-pressed="false" class="text-left p-3 col-span-2 rounded-lg border-2 border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100 cursor-pointer shadow-sm active:scale-95 transition">
+                        <span class="block text-sm font-bold"><i class="fa-solid fa-list mr-1"></i>บิลทั้งหมด</span>
+                        <span class="flex justify-between items-center mt-1 text-xl font-bold"><span id="allCount">0 บิล</span><i class="fa-solid fa-chevron-right text-xs"></i></span>
+                    </button>
+<button type="button" id="discountFilterBtn" onclick="filterBills('discount')" aria-pressed="false" class="text-left p-2 rounded-lg border-2 border-red-300 bg-red-50 text-red-800 hover:bg-red-100 cursor-pointer shadow-sm active:scale-95 transition">
+                        <span class="block text-sm font-bold"><i class="fa-solid fa-tags mr-1"></i>ส่วนลด</span>
+                        <span class="flex justify-between items-center mt-1 text-sm font-bold"><span id="discountCount">0 บิล</span><i class="fa-solid fa-chevron-right text-xs"></i></span>
+                    <span id="reviewHint" class="block text-[11px] mt-1">ต้องตรวจสอบก่อนพิมพ์</span></button>
+<button type="button" id="editedFilterBtn" onclick="filterBills('edited')" aria-pressed="false" class="text-left p-2 rounded-lg border-2 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer shadow-sm active:scale-95 transition">
+                        <span class="block text-sm font-bold"><i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไขแล้ว</span>
+                        <span class="flex justify-between items-center mt-1 text-sm font-bold"><span id="editedCount">0 บิล</span><i class="fa-solid fa-chevron-right text-xs"></i></span>
+                    <span class="block text-[11px] mt-1">ตรวจทานหลังแก้ไข</span></button>
+<button type="button" id="paidFilterBtn" onclick="filterBills('paid')" aria-pressed="false" class="text-left p-2 col-span-2 rounded-lg border border-slate-200 bg-white text-emerald-800 hover:bg-emerald-100 cursor-pointer shadow-sm active:scale-95 transition">
+                        <span class="block text-sm font-bold"><i class="fa-solid fa-circle-check mr-1"></i>ยอดโอนเงิน</span>
+                        <span class="flex justify-between items-center mt-1 text-sm font-bold"><span id="paidCount">0 บิล</span><i class="fa-solid fa-chevron-right text-xs"></i></span>
+                    </button>
+</div>
+                <p id="filterStatus" class="text-xs text-slate-600"></p>
+                <div id="billSelectList" class="space-y-2 max-h-[420px] overflow-y-auto touch-scroll pr-1"></div>
             </div>
         </aside>
 
         <!-- Right Print Preview Area -->
-        <main class="flex-1 flex flex-col items-center w-full min-w-0">
-            <div class="w-full max-w-[210mm] mb-3 bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center no-print">
+        <main id="billPreviewPane" class="flex-1 flex flex-col items-center w-full min-w-0">
+            <div id="previewToolbar" class="w-full max-w-[210mm] mb-3 bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2 justify-between items-center no-print">
                 <div class="text-xs text-slate-500 font-medium">
                     <i class="fa-solid fa-eye text-slate-400 mr-1"></i> ตัวอย่างก่อนพิมพ์
                 </div>
                 <div class="text-xs text-slate-500">
-                    พิมพ์: <span id="selectedCountBadge" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0</span> รายการ
+                    <button id="prevPreview" onclick="stepPreview(-1)" class="border rounded px-2 py-1 mr-2">‹ ก่อนหน้า</button><span id="previewPosition">0 / 0</span><button id="nextPreview" onclick="stepPreview(1)" class="border rounded px-2 py-1 ml-2 mr-3">ถัดไป ›</button> พิมพ์: <span id="selectedCountBadge" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0</span> รายการ
                 </div>
             </div>
 
-            <div id="printArea" class="print-area w-full flex flex-col items-center overflow-x-hidden"></div>
+            <div id="singlePreview" class="no-print w-full"></div><div id="printArea" class="print-area w-full flex flex-col items-center overflow-x-hidden"></div>
         </main>
     </div>
 
@@ -313,17 +365,14 @@
                         <label class="block font-medium text-slate-700 mb-1">ค่าจัดส่ง (บาท)</label>
                         <input type="number" id="formShipping" oninput="calculateModalTotal()" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm">
                     </div>
-                    <div>
-                        <label class="block font-medium text-slate-700 mb-1">ยอดเก็บเงินรวมทั้งสิ้น (บาท)</label>
-                        <input type="number" id="formTotal" readonly class="w-full bg-slate-100 border border-slate-300 font-bold text-slate-800 rounded-lg p-2.5 text-xs sm:text-sm cursor-not-allowed">
-                    </div>
+
                 </div>
             </div>
 
-            <div class="bg-slate-50 px-4 sm:px-6 py-3 border-t border-slate-200 flex justify-end gap-2 shrink-0">
+            <div class="bg-slate-50 px-4 sm:px-6 py-3 border-t border-slate-200 shrink-0"><div class="flex justify-between items-center gap-2 mb-2"><div><div class="text-xs text-slate-500">ยอดเก็บเงินสุทธิ (บาท)</div><input id="formTotal" readonly type="number" class="bg-transparent font-bold text-xl w-36"></div><div id="stickyBillStatus"></div></div><div class="flex justify-end gap-2">
                 <button onclick="closeModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-lg">ยกเลิก</button>
                 <button onclick="saveBillData()" class="px-4 sm:px-5 py-2 text-xs sm:text-sm font-medium bg-blue-600 text-white hover:bg-blue-500 rounded-lg shadow">บันทึกข้อมูล</button>
-            </div>
+            </div></div>
         </div>
     </div>
 
@@ -403,6 +452,17 @@
 
         let billsData = [];
         let currentLayout = 'full';
+        let activeFilter = 'all';
+        let previewId = null;
+        function missingPriceItems(b) { return b.items.filter(i => !Number.isFinite(i.price) || i.price <= 0); }
+        function needsReview(b) { return b.hasDiscount || missingPriceItems(b).length > 0 || !Number.isFinite(b.excelTotal) || !b.items.length || b.items.some(i => !Number.isFinite(i.qty) || i.qty <= 0) || !Number.isFinite(b.shipping) || b.shipping < 0; }
+        function matchesFilter(b) { return activeFilter === 'all' || (activeFilter === 'paid' && b.isPaid) || (activeFilter === 'discount' && needsReview(b)) || (activeFilter === 'edited' && b.edited); }
+        function filterBills(type) {
+            document.getElementById("billSelectList").scrollTop = 0;
+            activeFilter = type;
+            billsData.forEach(b => b.selected = matchesFilter(b));
+            renderApp();
+        }
 
         function updateDocumentTitle() {
             if (billsData.length > 0) {
@@ -414,9 +474,38 @@
             }
         }
 
-        function triggerPrint() {
+        function confirmPrintReview(pending, count, onProceed) {
+            const dialog = document.getElementById('printReviewDialog');
+            document.getElementById('printReviewMessage').textContent = `พบ ${pending} บิลที่ต้องตรวจสอบ จาก ${count} บิลที่จะพิมพ์ อาจมียอดเงินไม่ตรง ราคาสินค้าไม่ครบ หรือข้อมูลไม่สมบูรณ์`;
+            const proceed = document.getElementById('printReviewProceed');
+            proceed.onclick = () => { dialog.close(); proceed.onclick = null; onProceed(); };
+            dialog.onclose = () => { proceed.onclick = null; };
+            dialog.showModal();
+        }
+        function printCurrentSelection() {
             updateDocumentTitle();
+            renderPrintPages();
             window.print();
+        }
+        function triggerPrintAll() {
+            const count = billsData.length;
+            if (!count) return;
+            const pending = billsData.filter(needsReview).length;
+            const proceed = () => {
+                activeFilter = 'all';
+                billsData.forEach(b => b.selected = true);
+                renderApp();
+                printCurrentSelection();
+            };
+            if (pending) { confirmPrintReview(pending, count, proceed); return; }
+            if (confirm(`ยืนยันพิมพ์ทั้งหมด ${count} บิล โดยไม่สนใจฟิลเตอร์และรายการที่ติ๊กเลือก?`)) proceed();
+        }
+        function triggerPrint() {
+            const selected = billsData.filter(b => b.selected);
+            if (!selected.length) return;
+            const pending = selected.filter(needsReview).length;
+            if (pending) { confirmPrintReview(pending, selected.length, printCurrentSelection); return; }
+            printCurrentSelection();
         }
 
         // 1. อ่านไฟล์ Excel ออเดอร์
@@ -464,14 +553,14 @@
                         });
                     }
 
-                    const calculatedSubtotal = items.reduce((sum, item) => sum + (item.qty * item.price), 0);
+                    const calculatedSubtotal = items.reduce((sum, item) => sum + (Math.round(item.qty * item.price * 100)/100), 0);
                     const calculatedGrandTotal = calculatedSubtotal + shipping;
 
                     let discountAmount = 0;
                     let hasDiscount = false;
 
-                    if (excelTotal > 0 && calculatedGrandTotal > excelTotal) {
-                        discountAmount = calculatedGrandTotal - excelTotal;
+                    if (Math.round((calculatedGrandTotal - excelTotal) * 100) !== 0) {
+                        discountAmount = Math.abs(Math.round((calculatedGrandTotal - excelTotal) * 100) / 100);
                         hasDiscount = true;
                     }
 
@@ -494,8 +583,9 @@
                 });
 
                 if (newBills.length > 0) {
-                    billsData = newBills;
-                    document.getElementById('excelOrderStatus').classList.remove('hidden');
+                    activeFilter = 'all';
+                    billsData = newBills; previewId = null; document.getElementById("importSummary").textContent = `โหลดแล้ว ${newBills.length} ออเดอร์`;
+                    document.getElementById("importSummary").className = "text-xs font-semibold text-emerald-700";
                     updateDocumentTitle();
                     renderApp();
                 }
@@ -523,8 +613,10 @@
 
                 // แสดงข้อความแจ้งเตือนอัปเดตไฟล์สำเร็จ
                 const statusEl = document.getElementById('skuStatus');
-                statusEl.classList.remove('hidden');
-                statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> อัปเดตราคาจากไฟล์ ${file.name} เรียบร้อยแล้ว`;
+                const skuDisplay = document.getElementById("embeddedSkuStatus");
+                skuDisplay.className = "text-xs text-emerald-700 font-medium";
+                skuDisplay.textContent = "✓ ใช้ราคา SKU จากไฟล์ที่อัปเดต";
+                skuDisplay.title = file.name;
             };
             reader.readAsArrayBuffer(file);
         });
@@ -560,12 +652,12 @@
         function recalculatePrices() {
             billsData.forEach(bill => {
                 bill.items.forEach(item => {
-                    item.price = getUnitPriceStrict(item.name);
+                    if (item.basePrice === undefined) item.price = getUnitPriceStrict(item.name);
                 });
-                const subtotal = bill.items.reduce((sum, item) => sum + (item.qty * item.price), 0);
+                const subtotal = bill.items.reduce((sum, item) => sum + (Math.round(item.qty * item.price * 100)/100), 0);
                 bill.calculatedGrandTotal = subtotal + bill.shipping;
-                if (bill.excelTotal > 0 && bill.calculatedGrandTotal > bill.excelTotal) {
-                    bill.discountAmount = bill.calculatedGrandTotal - bill.excelTotal;
+                if (Math.round((bill.calculatedGrandTotal - bill.excelTotal) * 100) !== 0) {
+                    bill.discountAmount = Math.abs(Math.round((bill.calculatedGrandTotal - bill.excelTotal) * 100) / 100);
                     bill.hasDiscount = true;
                 } else {
                     bill.discountAmount = 0;
@@ -579,7 +671,7 @@
         }
 
         function getBillTotals(bill) {
-            const subtotal = bill.items.reduce((sum, item) => sum + (item.qty * item.price), 0);
+            const subtotal = bill.items.reduce((sum, item) => sum + (Math.round(item.qty * item.price * 100)/100), 0);
             const grandTotal = subtotal + (bill.shipping || 0);
             return { subtotal, shipping: bill.shipping || 0, grandTotal };
         }
@@ -590,12 +682,14 @@
             const paidCountEl = document.getElementById('paidCount');
             const discountCountEl = document.getElementById('discountCount');
             
+            const previousScroll = container.scrollTop;
             container.innerHTML = '';
 
             if (billsData.length === 0) {
                 container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">ไม่มีรายการบิล (โปรดอัปโหลด Excel ออเดอร์)</div>`;
                 document.getElementById('selectedCountBadge').innerText = 0;
                 if (summaryBox) summaryBox.classList.add('hidden');
+                document.getElementById('filterStatus').textContent = '';
                 return;
             }
 
@@ -605,50 +699,101 @@
 
             billsData.forEach(bill => {
                 if (bill.isPaid) totalPaid++;
-                if (bill.hasDiscount) totalDiscount++;
+                if (needsReview(bill)) totalDiscount++;
             });
 
             if (summaryBox && paidCountEl && discountCountEl) {
-                paidCountEl.innerText = `${totalPaid} ยอด`;
-                discountCountEl.innerText = `${totalDiscount} ยอด`;
+                paidCountEl.innerText = `${totalPaid} บิล`;
+                discountCountEl.innerText = `${totalDiscount} บิล`;
+                const reviewBtn = document.getElementById('discountFilterBtn');
+                for (const [red, green] of [['border-red-300','border-emerald-300'],['bg-red-50','bg-emerald-50'],['text-red-800','text-emerald-800'],['hover:bg-red-100','hover:bg-emerald-100']]) { reviewBtn.classList.toggle(red,totalDiscount>0); reviewBtn.classList.toggle(green,totalDiscount===0); }
+                document.getElementById('reviewHint').textContent = totalDiscount ? 'ต้องตรวจสอบก่อนพิมพ์' : 'ตรวจสอบครบแล้ว';
                 summaryBox.classList.remove('hidden');
             }
 
-            billsData.forEach(bill => {
+            document.getElementById('allCount').textContent = billsData.length + ' บิล';
+            document.getElementById('editedCount').textContent = billsData.filter(b => b.edited).length + ' บิล';
+            ['all','paid','discount','edited'].forEach(type => {
+                const btn = document.getElementById(type + 'FilterBtn');
+                btn.classList.toggle('ring-2', activeFilter === type);
+                btn.classList.toggle('ring-blue-500', activeFilter === type);
+                btn.setAttribute('aria-pressed', String(activeFilter === type));
+            });
+            const visibleBills = billsData.filter(matchesFilter);
+            document.getElementById('filterStatus').textContent = 'แสดง ' + visibleBills.length + ' จาก ' + billsData.length + ' บิล';
+            if (!visibleBills.length) container.textContent = 'ไม่มีออเดอร์ในประเภทนี้';
+            visibleBills.forEach(bill => {
                 const totals = getBillTotals(bill);
-                let badgeHTML = '';
+                let badgeHTML = bill.edited ? '<span class="bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1">แก้ไขแล้ว</span>' : '';
                 
+                if (bill.edited) {
+                    const valid = Number.isFinite(bill.excelTotal) && Number.isFinite(totals.grandTotal) && !bill.hasDiscount && bill.items.every(item => Number.isFinite(item.price) && item.price > 0 && Number.isFinite(item.qty) && item.qty > 0) && Number.isFinite(bill.shipping) && bill.shipping >= 0;
+                    badgeHTML += valid
+                        ? '<span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1" title="ยอดคำนวณตรงกับ Excel และมีราคาสินค้าครบ">✓ ยอดตรง</span>'
+                        : '<span class="inline-block bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1" title="ยอดยังไม่ตรงหรือข้อมูลราคาไม่สมบูรณ์">⚠ ต้องตรวจแก้</span>';
+                }
                 if (bill.hasDiscount) {
-                    badgeHTML = `<span class="bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1.5">ลด ฿${formatMoney(bill.discountAmount)}</span>`;
-                } else if (bill.isPaid) {
-                    badgeHTML = `<span class="bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1.5">โอนแล้ว (${bill.payMethod})</span>`;
+                    badgeHTML += `<span class="bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1.5">${totals.grandTotal >= bill.excelTotal ? 'ลด' : 'ขาด'} ฿${formatMoney(bill.discountAmount)}</span>`;
+                }
+                const missing = missingPriceItems(bill);
+                if (missing.length) {
+                    badgeHTML += `<span class="inline-block bg-amber-100 text-amber-900 font-bold px-1.5 py-0.5 rounded text-[10px]">⚠ ไม่มีราคาสินค้า (${missing.length})</span>`;
+                }
+                if (bill.isPaid) {
+                    badgeHTML += `<span class="bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1.5">โอนแล้ว (${bill.payMethod})</span>`;
                 }
 
                 const itemDiv = document.createElement('div');
+                itemDiv.dataset.previewId = bill.id;
                 itemDiv.className = `flex items-center justify-between p-2.5 rounded-lg border transition ${
                     bill.selected ? 'bg-slate-50 border-blue-200' : 'bg-white border-slate-200 opacity-60'
                 }`;
 
                 itemDiv.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <input type="checkbox" ${bill.selected ? 'checked' : ''} onchange="toggleBillSelection(${bill.id})" class="w-4 h-4 text-blue-600 rounded cursor-pointer">
-                        <div class="truncate">
-                            <div class="text-xs font-bold text-slate-800 truncate">${badgeHTML}${bill.customer}</div>
-                            <div class="text-[11px] text-slate-500">${bill.items.length} รายการ | ฿${formatMoney(totals.grandTotal)}</div>
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <input type="checkbox" ${bill.selected ? 'checked' : ''} onchange="toggleBillSelection(${bill.id})" class="w-4 h-4 text-blue-600 rounded cursor-pointer shrink-0 mt-1">
+                        <div class="min-w-0 flex-1">
+                            <button type="button" onclick="jumpToBill(${bill.id})" class="block w-full text-left text-sm font-bold text-slate-800 break-words hover:text-blue-600 hover:underline" title="ดูตัวอย่างบิล">${escapeBillName(bill.customer)}</button>
+                            <div class="bill-row-meta flex flex-wrap items-center gap-1"><span class="text-[11px] text-slate-500">${bill.items.length} รายการ | ฿${formatMoney(totals.grandTotal)}</span>${badgeHTML}</div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1">
-                        <button onclick="openEditModal(${bill.id})" class="p-1 text-slate-400 hover:text-blue-600"><i class="fa-solid fa-pen text-xs"></i></button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button title="แก้ไขบิล" onclick="openEditModal(${bill.id})" class="p-1 text-slate-400 hover:text-blue-600"><i class="fa-solid fa-pen text-xs"></i></button>
                         <button onclick="deleteBill(${bill.id})" class="p-1 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
                     </div>
                 `;
                 container.appendChild(itemDiv);
             });
 
+            container.scrollTop = previousScroll;
             const selectedCount = billsData.filter(b => b.selected).length;
             document.getElementById('selectedCountBadge').innerText = selectedCount;
         }
 
+        function escapeBillName(value) { const el = document.createElement('span'); el.textContent = String(value); return el.innerHTML; }
+        function jumpToBill(id) {
+            if (!billsData.some(b => b.id === id && matchesFilter(b))) return;
+            previewId = id;
+            renderSinglePreview();
+        }
+        function stepPreview(direction) {
+            const list = billsData.filter(matchesFilter);
+            const i = list.findIndex(b => b.id === previewId);
+            if (list[i+direction]) jumpToBill(list[i+direction].id);
+        }
+        function renderSinglePreview() {
+            const list = billsData.filter(matchesFilter);
+            const bill = list.find(b => b.id === previewId) || list[0];
+            previewId = bill ? bill.id : null;
+            const i = list.indexOf(bill);
+            const pane = document.getElementById('singlePreview');
+            pane.innerHTML = bill ? `<div class="mobile-preview-wrapper"><div class="a4-page a4-page-preview rounded-lg border border-slate-200">${generateBillHTML(bill,false)}</div></div>` : '<div class="p-8 text-center text-slate-500">ไม่มีบิลในกลุ่มนี้</div>';
+            pane.scrollTop = 0;
+            document.getElementById('previewPosition').textContent = `${bill ? i+1 : 0} / ${list.length}`;
+            document.getElementById('prevPreview').disabled = i <= 0;
+            document.getElementById('nextPreview').disabled = i < 0 || i >= list.length-1;
+            document.querySelectorAll('[data-preview-id]').forEach(el => el.classList.toggle('current-bill', el.dataset.previewId === String(previewId)));
+        }
         function toggleBillSelection(id) {
             const bill = billsData.find(b => b.id === id);
             if (bill) {
@@ -658,8 +803,8 @@
         }
 
         function toggleSelectAll() {
-            const allSelected = billsData.every(b => b.selected);
-            billsData.forEach(b => b.selected = !allSelected);
+            activeFilter = 'all';
+            billsData.forEach(b => b.selected = true);
             renderApp();
         }
 
@@ -674,7 +819,7 @@
             let paymentBadge = '';
             if (bill.hasDiscount) {
                 const payText = bill.isPaid ? ` (โอนผ่าน ${bill.payMethod})` : '';
-                paymentBadge = `<span class="inline-block bg-red-500 text-white font-bold px-3 py-1 rounded text-xs shadow-sm">⚠️ ออเดอร์นี้มีส่วนลด ${formatMoney(bill.discountAmount)} บาท${payText} (ยอดจัดเก็บ: ${formatMoney(bill.excelTotal)} B)</span>`;
+                paymentBadge = `<span class="inline-block bg-red-500 text-white font-bold px-3 py-1 rounded text-xs shadow-sm">⚠️ ${totals.grandTotal >= bill.excelTotal ? 'ออเดอร์นี้มีส่วนลด' : 'ยอดคำนวณต่ำกว่า Excel'} ${formatMoney(bill.discountAmount)} บาท${payText} (ยอดจัดเก็บ: ${formatMoney(bill.excelTotal)} B)</span>`;
             } else if (bill.isPaid) {
                 paymentBadge = `<span class="inline-block bg-emerald-500 text-white font-bold px-3 py-1 rounded text-xs shadow-sm">✓ จ่ายเงินแล้ว (โอนผ่าน ${bill.payMethod})</span>`;
             } else {
@@ -810,6 +955,7 @@
                     
                     const pageDiv = document.createElement('div');
                     pageDiv.className = 'a4-page a4-page-preview rounded-lg border border-slate-200';
+                    pageDiv.id = `preview-bill-${bill.id}`;
                     pageDiv.innerHTML = generateBillHTML(bill, false);
                     
                     pageWrapper.appendChild(pageDiv);
@@ -878,7 +1024,7 @@
             container.innerHTML = '';
             
             bill.items.forEach(item => {
-                addProductRow(item.name, item.qty, item.price);
+                addProductRow(item.name, item.qty, item.basePrice ?? item.price, item.adjustment ?? 0);
             });
 
             calculateModalTotal();
@@ -889,29 +1035,22 @@
             document.getElementById('billModal').classList.add('hidden');
         }
 
-        function addProductRow(name = '', qty = 1, price = 0) {
+        function addProductRow(name = '', qty = 1, price = 0, adjustment = 0) {
             const container = document.getElementById('modalItemsContainer');
             const cardDiv = document.createElement('div');
-            cardDiv.className = 'item-row bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2';
+            cardDiv.className = 'item-row bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col items-stretch gap-2';
             cardDiv.innerHTML = `
-                <div class="flex-1">
-                    <input type="text" value="${name}" class="item-name w-full border border-slate-300 rounded-lg p-2 text-xs" placeholder="ชื่อสินค้า">
+                <div class="flex gap-2 items-center"><input type="text" class="item-name flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-medium" placeholder="ชื่อสินค้า" oninput="calculateModalTotal()"><button type="button" onclick="removeProductRow(this)" class="p-2 text-red-600" title="ลบสินค้า"><i class="fa-solid fa-trash"></i></button></div>
+                <div class="missing-price-label hidden">⚠ ไม่มีราคาเดิม — กรุณาตรวจสอบสินค้านี้</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="text-xs text-slate-600">จำนวน<input type="number" min="1" value="${qty}" oninput="calculateModalTotal()" class="item-qty w-full border rounded-lg p-2 mt-1"></label>
+                    <label class="text-xs text-slate-600">ราคาเดิม/ชิ้น<input type="number" min="0" step="0.01" value="${price}" oninput="calculateModalTotal()" class="item-price w-full border rounded-lg p-2 mt-1"></label>
+                    <label class="text-xs text-slate-600"><span class="item-adjust-label">ส่วนลดรวม</span><input type="number" min="0" step="0.01" class="item-adjust w-full border-2 rounded-lg p-2 mt-1" oninput="calculateModalTotal()"></label>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div class="w-20">
-                        <input type="number" value="${qty}" min="1" oninput="calculateModalTotal()" class="item-qty w-full border border-slate-300 rounded-lg p-2 text-center text-xs" placeholder="จำนวน">
-                    </div>
-                    <div class="w-28">
-                        <input type="number" value="${price}" min="0" oninput="calculateModalTotal()" class="item-price w-full border border-slate-300 rounded-lg p-2 text-right text-xs" placeholder="ราคา/หน่วย">
-                    </div>
-                    <div class="w-24 text-right font-bold text-slate-700 text-xs item-row-total">
-                        ${formatMoney(qty * price)}
-                    </div>
-                    <button type="button" onclick="removeProductRow(this)" class="p-2 text-red-500 hover:text-red-700 text-center">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            `;
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs"><div>ราคาใหม่/ชิ้น <b class="item-new-price text-slate-900"></b> · รวม <b class="item-row-total"></b></div><button type="button" class="allocate-btn border rounded-lg px-3 py-2 font-semibold disabled:opacity-40" onclick="allocateRemaining(this)"></button></div>
+                <div class="item-error text-red-700 text-xs hidden"></div>`;
+            cardDiv.querySelector('.item-name').value = name;
+            cardDiv.querySelector('.item-adjust').value = Math.abs(adjustment);
             container.appendChild(cardDiv);
             calculateModalTotal();
         }
@@ -922,20 +1061,69 @@
             calculateModalTotal();
         }
 
-        function calculateModalTotal() {
-            let subtotal = 0;
-            const rows = document.querySelectorAll('#modalItemsContainer .item-row');
-            
-            rows.forEach(row => {
-                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
-                const price = parseFloat(row.querySelector('.item-price').value) || 0;
-                const total = qty * price;
-                row.querySelector('.item-row-total').innerText = formatMoney(total) + ' B';
-                subtotal += total;
+        const cents = n => Math.round(n * 100);
+        function allocationState() {
+            const rows = [...document.querySelectorAll('#modalItemsContainer .item-row')];
+            const bill = billsData.find(b => b.id === Number(document.getElementById('editBillId').value));
+            const shipping = Number(document.getElementById('formShipping').value);
+            let base = cents(shipping), total = cents(shipping), allocated = 0, valid = Number.isFinite(shipping) && shipping >= 0;
+            const rawBase = cents(shipping) + rows.reduce((sum,row)=>sum+cents(Number(row.querySelector('.item-qty').value)*Number(row.querySelector('.item-price').value)),0);
+            const direction = bill && rawBase < cents(bill.excelTotal) ? -1 : 1;
+            const entries = rows.map(row => {
+                const qty = Number(row.querySelector('.item-qty').value);
+                const price = Number(row.querySelector('.item-price').value);
+                const raw = Number(row.querySelector('.item-adjust').value);
+                const adj = cents(raw) * direction, line = cents(qty * price), net = line - adj;
+                const newPrice = qty > 0 ? Math.round(net / qty) / 100 : 0;
+                let error = '';
+                if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(price) || price < 0 || !Number.isFinite(raw) || raw < 0 || !row.querySelector('.item-name').value.trim()) error = 'จำนวนหรือราคาไม่ถูกต้อง';
+                else if (net < 0) error = 'ส่วนลดเกินมูลค่าสินค้า';
+                else if (cents(qty * newPrice) !== net) error = 'หารราคาไม่ลงตัวที่ 2 ทศนิยม กรุณาปรับการจัดสรร';
+                base += line; total += net; allocated += adj;
+                return {row, qty, price, adj, net, newPrice, error};
             });
-
-            const shipping = parseFloat(document.getElementById('formShipping').value) || 0;
-            document.getElementById('formTotal').value = subtotal + shipping;
+            const target = bill ? cents(bill.excelTotal) : base;
+            const required = base - target;
+            entries.forEach(e => {
+                if (e.adj !== 0 && (!bill || Math.sign(e.adj) !== Math.sign(required))) e.error = 'ทิศทางส่วนต่างไม่ถูกต้อง';
+                if (e.error) valid = false;
+            });
+            const over = Math.abs(allocated) > Math.abs(required);
+            return {entries, bill, base, total, target, required, allocated, remaining:required-allocated, valid:valid&&!over&&entries.length>0, over, direction};
+        }
+        function calculateModalTotal() {
+            const st = allocationState();
+            const inc = st.direction < 0;
+            const action = inc ? 'เพิ่ม' : 'ลด';
+            st.entries.forEach(e => {
+                const row=e.row, input=row.querySelector('.item-adjust'), btn=row.querySelector('.allocate-btn');
+                const missingBase = !Number.isFinite(e.price) || e.price <= 0;
+                row.classList.toggle('missing-base-price', missingBase);
+                row.querySelector('.missing-price-label').classList.toggle('hidden', !missingBase);
+                row.querySelector('.item-adjust-label').textContent=inc?'เพิ่มราคารวม':'ส่วนลดรวม';
+                input.className='item-adjust w-full border-2 rounded-lg p-2 mt-1 '+(inc?'border-blue-300':'border-red-300');
+                input.disabled=!st.bill;
+                row.querySelector('.item-new-price').textContent=formatMoney(e.newPrice)+' ฿';
+                row.querySelector('.item-row-total').textContent=formatMoney(e.net/100)+' ฿';
+                const err=row.querySelector('.item-error'); err.textContent=e.error; err.classList.toggle('hidden',!e.error);
+                btn.textContent=action+'ที่เหลือ ฿'+formatMoney(Math.abs(st.remaining)/100);
+                btn.className='allocate-btn border rounded-lg px-3 py-2 font-semibold disabled:opacity-40 '+(inc?'bg-blue-50 text-blue-700 border-blue-300':'bg-red-50 text-red-700 border-red-300');
+                btn.disabled=!st.bill||st.over||st.remaining===0||Math.sign(st.remaining)!==st.direction||(!inc&&e.net<st.remaining);
+            });
+            document.getElementById('formTotal').value=st.total/100;
+            let panel=document.getElementById('allocationSummary');
+            if(!panel){panel=document.createElement('div');panel.id='allocationSummary';panel.className='grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 mb-2';document.getElementById('modalItemsContainer').before(panel);}
+            panel.hidden=!st.bill; panel.style.display=st.bill?'grid':'none';
+            panel.innerHTML=`<div><div class="text-xs text-slate-500">ยอดจริงจาก Excel</div><b class="text-xl">฿${formatMoney(st.target/100)}</b></div><div><div class="text-xs text-slate-500">${st.over?'จัดสรรเกิน':inc?'ต้องเพิ่มอีก':'ส่วนลดที่เหลือ'}</div><b class="text-xl ${st.over?'text-red-700':st.remaining===0?'text-green-700':inc?'text-blue-700':'text-red-700'}">฿${formatMoney(Math.abs(st.remaining)/100)}</b></div>`;
+            const status=document.getElementById('stickyBillStatus');
+            status.textContent=st.over?'จัดสรรเกินกำหนด':!st.valid?'กรุณาตรวจสอบข้อมูล':!st.bill?'':st.remaining===0?'✓ ยอดตรงกับ Excel แล้ว':'ยังต้อง'+action+'อีก '+formatMoney(Math.abs(st.remaining)/100)+' บาท';
+            status.className='text-xs font-semibold '+(st.valid&&st.remaining===0?'text-green-700':'text-red-700');
+            const save=document.querySelector('button[onclick="saveBillData()"]');save.disabled=!st.valid;save.classList.toggle('opacity-50',!st.valid);
+        }
+        function allocateRemaining(btn){
+            const st=allocationState(); if(btn.disabled||!st.bill)return;
+            const input=btn.closest('.item-row').querySelector('.item-adjust');
+            input.value=(cents(Number(input.value))+Math.abs(st.remaining))/100;calculateModalTotal();
         }
 
         function saveBillData() {
@@ -949,14 +1137,18 @@
                 return;
             }
 
+            const st = allocationState();
+            if (!st.valid) { alert('กรุณาแก้ไขการจัดสรรให้ถูกต้อง'); return; }
+            if (st.bill && st.remaining !== 0 && !confirm('ยอดยังไม่ตรงกับ Excel ต้องการบันทึกเพื่อกลับมาตรวจแก้ภายหลังหรือไม่?')) return;
             const items = [];
             const rows = document.querySelectorAll('#modalItemsContainer .item-row');
             rows.forEach(row => {
                 const name = row.querySelector('.item-name').value.trim();
                 const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
-                const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                const entry = st.entries.find(e => e.row === row);
+                const price = entry.newPrice;
                 if (name && qty > 0) {
-                    items.push({ name, qty, price });
+                    items.push({ name, qty, price, basePrice: entry.price, adjustment: entry.adj/100 });
                 }
             });
 
@@ -968,13 +1160,14 @@
             if (editId) {
                 const bill = billsData.find(b => b.id === parseInt(editId));
                 if (bill) {
+                    bill.edited = true;
                     bill.customer = customer;
                     bill.date = date;
                     bill.shipping = shipping;
                     bill.items = items;
-                    bill.calculatedGrandTotal = items.reduce((s, i) => s + (i.qty * i.price), 0) + shipping;
-                    if (bill.excelTotal > 0 && bill.calculatedGrandTotal > bill.excelTotal) {
-                        bill.discountAmount = bill.calculatedGrandTotal - bill.excelTotal;
+                    bill.calculatedGrandTotal = items.reduce((s, i) => s + (Math.round(i.qty * i.price * 100)/100), 0) + shipping;
+                    if (Math.round((bill.calculatedGrandTotal - bill.excelTotal) * 100) !== 0) {
+                        bill.discountAmount = Math.abs(Math.round((bill.calculatedGrandTotal - bill.excelTotal) * 100) / 100);
                         bill.hasDiscount = true;
                     } else {
                         bill.discountAmount = 0;
@@ -983,7 +1176,7 @@
                 }
             } else {
                 const newId = billsData.length > 0 ? Math.max(...billsData.map(b => b.id)) + 1 : 1;
-                const calculatedGrandTotal = items.reduce((s, i) => s + (i.qty * i.price), 0) + shipping;
+                const calculatedGrandTotal = items.reduce((s, i) => s + (Math.round(i.qty * i.price * 100)/100), 0) + shipping;
                 billsData.push({
                     id: newId,
                     selected: true,
@@ -1014,15 +1207,70 @@
         }
 
         function renderApp() {
+            billsData.forEach(b => {
+                const diff = Math.round((getBillTotals(b).grandTotal - b.excelTotal) * 100);
+                b.hasDiscount = diff !== 0;
+                b.discountAmount = Math.abs(diff) / 100;
+                if (!matchesFilter(b)) b.selected = false;
+            });
             renderSidebarList();
             renderPrintPages();
-            checkMissingSKUs();
+            renderSinglePreview();
+            const count = billsData.filter(b => b.selected).length;
+            document.getElementById("printActionLabel").textContent = `สั่งพิมพ์ ${count} บิล`;
+            document.getElementById("printActionBtn").disabled = count === 0;
+            document.getElementById("printAllLabel").textContent = `พิมพ์ทั้งหมด ${billsData.length} บิล`;
+            document.getElementById("printAllBtn").disabled = billsData.length === 0;
         }
 
+        ['excelOrderInput','skuInput'].forEach(id => {
+            document.getElementById(id).addEventListener('change', e => {
+                const nameEl = document.getElementById(id+"Name"); nameEl.textContent = e.target.files[0]?.name || "ยังไม่ได้เลือกไฟล์"; nameEl.title = nameEl.textContent;
+            });
+        });
+        const headerElement = document.querySelector('header');
+        function updateHeaderHeight() { document.documentElement.style.setProperty('--bill-header-height', headerElement.offsetHeight + 'px'); }
+        updateHeaderHeight();
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(updateHeaderHeight).observe(headerElement);
+        window.addEventListener('resize', updateHeaderHeight);
         window.onload = function() {
             loadEmbeddedSKUFile();
             renderApp();
         };
     </script>
+
+<script>
+(function(){
+ const pane=document.getElementById('singlePreview');
+ function fitPage(){
+  const wrapper=pane.querySelector('.mobile-preview-wrapper');
+  const page=wrapper?.querySelector('.a4-page-preview');
+  if(!page)return;
+  const desktop=window.matchMedia('(min-width:1024px)').matches;
+  const w=page.offsetWidth, h=page.offsetHeight;
+  if(!w||!h||!pane.clientWidth)return;
+  const available=desktop?pane.clientHeight:Math.max(240,window.innerHeight*.75);
+  if(available<=0)return;
+  const scale=Math.min(1.4,(pane.clientWidth-16)/w,(available-8)/h);
+  page.style.setProperty('--fit-scale',Math.max(.01,scale));
+  wrapper.style.height=desktop?'100%':Math.ceil(h*scale+8)+'px';
+ }
+ const original=renderSinglePreview;
+ renderSinglePreview=function(){original();fitPage();};
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitPage).observe(pane);
+ window.addEventListener('resize',fitPage);
+ if(document.fonts)document.fonts.ready.then(fitPage);
+ fitPage();
+})();
+</script>
+<dialog id="printReviewDialog" class="no-print" style="border:0;border-radius:16px;padding:24px;width:min(460px,90vw);color:#0f172a;box-shadow:0 20px 60px #0005">
+<style>#printReviewDialog::backdrop{background:#0f172a99}@media print{#printReviewDialog{display:none!important}}</style>
+<h2 style="font-size:20px;font-weight:700;margin-bottom:12px;color:#b45309">⚠ ยังมีบิลที่ต้องตรวจสอบ</h2>
+<p id="printReviewMessage" style="line-height:1.6"></p>
+<p style="margin-top:10px;font-size:14px;color:#64748b">การพิมพ์ต่อจะไม่แก้ไขยอดเงินหรือสถานะของบิล</p>
+<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap">
+<button autofocus onclick="document.getElementById('printReviewDialog').close()" style="padding:10px 16px;border:1px solid #cbd5e1;border-radius:8px;font-weight:600">กลับไปแก้ไข</button>
+<button id="printReviewProceed" style="padding:10px 16px;background:#dc2626;color:white;border-radius:8px;font-weight:700">ไม่สนใจ พิมพ์ต่อ</button>
+</div></dialog>
 </body>
 </html>
