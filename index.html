@@ -207,9 +207,25 @@
  #workspaceImport #skuInputName:empty {display:none;}
 }
 </style><style>
-#modalItemsContainer .item-row.missing-base-price { background: #fffbeb; border-color: #f59e0b; }
-#modalItemsContainer .missing-base-price .item-price { background: #fef3c7; border: 2px solid #eab308; }
-#modalItemsContainer .missing-price-label { color: #92400e; font-weight: 700; font-size: 12px; }
+.item-grid,.item-grid-head{display:grid;gap:6px;}
+.item-grid{align-items:end;grid-template-columns:repeat(4,minmax(0,1fr)) 2rem;grid-template-areas:"name name name name del" "qty price adj total fill";}
+.item-grid-head{display:none;}
+@media(min-width:640px){
+ .item-grid,.item-grid-head{grid-template-columns:minmax(0,1fr) 3.75rem 5.5rem 5.75rem 2rem 5.75rem 2rem;}
+ .item-grid{align-items:center;grid-template-areas:"name qty price adj fill total del";}
+ .item-grid-head{display:grid;}
+}
+.item-grid input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:14px;background:#fff;}
+.item-grid input[type=number]{text-align:right;}
+.item-grid input:focus{outline:2px solid #3b82f6;outline-offset:-1px;}
+.item-grid input:disabled{background:#f1f5f9;color:#94a3b8;}
+.item-adjust.adj-dec{border:2px solid #f87171;background:#fef2f2;color:#b91c1c;font-weight:700;}
+.item-adjust.adj-inc{border:2px solid #60a5fa;background:#eff6ff;color:#1d4ed8;font-weight:700;}
+#modalItemsContainer .item-row.suggested-row{border-color:#f59e0b;background:#fffbeb;box-shadow:0 0 0 1px #f59e0b;}
+#modalItemsContainer .item-row.missing-base-price{background:#fffbeb;border-color:#f59e0b;}
+#modalItemsContainer .missing-base-price .item-price{background:#fef3c7;border:2px solid #eab308;}
+.mobile-cap{display:block;font-size:10px;color:#64748b;margin-bottom:2px;}
+@media(min-width:640px){.mobile-cap{display:none;}}
 </style>
 <style>
 @media screen {
@@ -237,7 +253,11 @@
 #companySettings {position:relative;flex-shrink:0;}.company-toggle {cursor:pointer;list-style:none;font-size:12px;color:#475569;padding:6px 8px;border-left:1px solid #e2e8f0;white-space:nowrap;}.company-toggle::-webkit-details-marker {display:none;}
 .company-popover {position:absolute;right:0;top:calc(100% + 8px);width:min(320px,85vw);padding:14px;background:white;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 8px 24px #0f172a22;z-index:30;}
 @media(max-width:700px){.order-tools {flex-basis:100%;}.sku-tools {flex:1;}.import-toolbar {gap:8px;}}
-}</style></head>
+}</style><style>
+/* ไม่แสดงลูกศรขึ้น-ลงในช่องตัวเลข */
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;}
+</style></head>
 <body class="min-h-screen flex flex-col">
 
     <!-- Navigation Bar -->
@@ -332,44 +352,39 @@
 
     <!-- Modal Form -->
     <div id="billModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-2 sm:p-4 no-print">
-        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[90vh] max-h-[90dvh]">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[90vh] max-h-[90dvh]">
             <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex justify-between items-center shrink-0">
                 <h3 id="modalTitle" class="text-sm sm:text-base font-bold flex items-center gap-2">แก้ไขข้อมูลบิล</h3>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             
-            <div class="p-4 sm:p-6 overflow-y-auto touch-scroll space-y-4 text-xs sm:text-sm flex-1">
+            <div class="p-3 sm:p-5 overflow-y-auto touch-scroll space-y-3 text-xs sm:text-sm flex-1">
                 <input type="hidden" id="editBillId">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                    <div>
-                        <label class="block font-medium text-slate-700 mb-1">ชื่อลูกค้า / ชื่อร้านค้า *</label>
-                        <input type="text" id="formCustomer" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs sm:text-sm">
-                    </div>
-                    <div>
-                        <label class="block font-medium text-slate-700 mb-1">วันที่ออกบิล *</label>
-                        <input type="text" id="formDate" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs sm:text-sm">
-                    </div>
+                <div class="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_8.5rem_7.5rem] gap-2 items-end">
+                    <label class="col-span-2 sm:col-span-1 text-[11px] text-slate-500">ชื่อลูกค้า / ร้านค้า *
+                        <input type="text" id="formCustomer" class="mt-0.5 w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </label>
+                    <label class="text-[11px] text-slate-500">วันที่ออกบิล *
+                        <input type="text" id="formDate" class="mt-0.5 w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </label>
+                    <label class="text-[11px] font-bold text-sky-800 bg-sky-50 border-2 border-sky-300 rounded-lg px-2 pt-1 pb-1.5"><i class="fa-solid fa-truck mr-1"></i>ค่าจัดส่ง (฿)
+                        <input type="number" id="formShipping" oninput="calculateModalTotal()" class="mt-0.5 w-full border border-sky-300 bg-white rounded-md px-2 py-1 text-base font-bold text-right text-sky-900 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </label>
                 </div>
 
-                <div class="pt-1">
-                    <div class="flex justify-between items-center mb-2">
-                        <label class="font-bold text-slate-800">รายการสินค้า</label>
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="font-bold text-slate-800">รายการสินค้า</span>
+                        <span class="flex-1"></span>
+                        <button type="button" id="applyTierBtn" onclick="applyTierAll()" class="hidden mr-2 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-amber-500 text-white hover:bg-amber-600 shadow-sm"></button>
                         <button type="button" onclick="addProductRow()" class="text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 font-semibold px-2.5 py-1.5 rounded-lg transition"><i class="fa-solid fa-plus"></i> เพิ่มรายการ</button>
                     </div>
-
-                    <div id="modalItemsContainer" class="space-y-2"></div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-1">
-                    <div>
-                        <label class="block font-medium text-slate-700 mb-1">ค่าจัดส่ง (บาท)</label>
-                        <input type="number" id="formShipping" oninput="calculateModalTotal()" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm">
-                    </div>
-
+                    <div class="item-grid-head text-[11px] text-slate-500 px-2 pb-1"><span>สินค้า</span><span class="text-right">จำนวน</span><span class="text-right">ราคา/ชิ้น</span><span id="adjHead" class="text-right">ส่วนลดรวม</span><span></span><span class="text-right">รวม</span><span></span></div>
+                    <div id="modalItemsContainer" class="space-y-1.5"></div>
                 </div>
             </div>
 
-            <div class="bg-slate-50 px-4 sm:px-6 py-3 border-t border-slate-200 shrink-0"><div class="flex justify-between items-center gap-2 mb-2"><div><div class="text-xs text-slate-500">ยอดเก็บเงินสุทธิ (บาท)</div><input id="formTotal" readonly type="number" class="bg-transparent font-bold text-xl w-36"></div><div id="stickyBillStatus"></div></div><div class="flex justify-end gap-2">
+            <div class="bg-slate-50 px-4 sm:px-6 py-3 border-t border-slate-200 shrink-0"><div class="flex flex-wrap justify-between items-end gap-2 mb-2"><div class="min-w-0"><div class="text-xs text-slate-500">ยอดเก็บเงินสุทธิ</div><div class="flex items-baseline gap-2 flex-wrap"><span id="formTotal" class="font-bold text-xl text-slate-900"></span><span id="formTarget" class="text-sm text-slate-500"></span></div><div id="formExcelDiscount" class="text-[11px] text-slate-500"></div></div><div id="stickyBillStatus"></div></div><div class="flex justify-end gap-2">
                 <button onclick="closeModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-lg">ยกเลิก</button>
                 <button onclick="saveBillData()" class="px-4 sm:px-5 py-2 text-xs sm:text-sm font-medium bg-blue-600 text-white hover:bg-blue-500 rounded-lg shadow">บันทึกข้อมูล</button>
             </div></div>
@@ -388,6 +403,69 @@
         const qrCodeImgSrc = "qr-code.png"; 
 
         let skuPriceMap = {};
+        let skuMetaMap = {};
+        const skuKey = n => String(n || '').trim().toLowerCase();
+        const LEARN_KEY = 'titansgain.recurringDiscounts';
+        let skuTierMap = {};
+        let learnedDiscounts = (() => { try { return JSON.parse(localStorage.getItem(LEARN_KEY)) || {}; } catch (e) { return {}; } })();
+        function learnedEntry(k) {
+            const v = learnedDiscounts[k];
+            if (typeof v === 'number') return { count: v, hist: [] };
+            return v && typeof v === 'object' ? { count: v.count || 0, hist: Array.isArray(v.hist) ? v.hist : [] } : { count: 0, hist: [] };
+        }
+        function rememberDiscounts(items, oldItems) {
+            items.forEach(i => {
+                if (!(i.adjustment > 0)) return;
+                const k = skuKey(i.name), entry = learnedEntry(k);
+                const old = (oldItems || []).find(o => skuKey(o.name) === k);
+                if (!(old && old.adjustment > 0)) entry.count += 1;
+                entry.hist = entry.hist.filter(h => h.qty !== i.qty).concat([{ qty: i.qty, price: i.price }]).slice(-20);
+                learnedDiscounts[k] = entry;
+            });
+            try { localStorage.setItem(LEARN_KEY, JSON.stringify(learnedDiscounts)); } catch (e) {}
+        }
+        // ราคาตามจำนวนจากชีต "ราคาตามจำนวน" ใน SKU.xlsx (ขั้นที่ซื้อถึงและสูงสุด)
+        function tierFor(name, qty) {
+            const k = skuKey(name);
+            let best = null;
+            (skuTierMap[k] || []).forEach(t => { if (qty >= t.min && (!best || t.min >= best.min)) best = t; });
+            const meta = skuMetaMap[k];
+            if (!best && meta && meta.specialPrice > 0) best = { min: 1, price: meta.specialPrice };
+            return best;
+        }
+        // ราคาที่เคยลดให้ (จำจากการบันทึก) ที่จำนวนใกล้เคียงที่สุดที่ไม่เกินจำนวนปัจจุบัน
+        function learnedFor(name, qty) {
+            let best = null;
+            learnedEntry(skuKey(name)).hist.forEach(h => { if (h.qty <= qty && (!best || h.qty >= best.qty)) best = h; });
+            return best ? { min: best.qty, price: best.price, learned: true } : null;
+        }
+        function recurringInfo(name) {
+            const k = skuKey(name), meta = skuMetaMap[k] || {}, learned = learnedEntry(k).count;
+            return { recurring: !!meta.recurring || meta.specialPrice > 0 || !!(skuTierMap[k] || []).length || learned > 0, learned };
+        }
+        // ตรวจว่าราคาตามจำนวนทำให้ยอดตรงกับ MyOrder พอดีไหม (ไม่เปลี่ยนราคา ให้ผู้ใช้ยืนยันเอง)
+        function tierMatches(items, shipping, excelTotal) {
+            const base = Math.round(items.reduce((s, i) => s + Math.round(i.qty * i.price * 100), 0) + shipping * 100);
+            const need = base - Math.round(excelTotal * 100);
+            if (need <= 0) return false;
+            const plan = items.map(i => { const t = i.price > 0 ? tierFor(i.name, i.qty) : null; return t && t.price < i.price ? Math.round((i.price - t.price) * i.qty * 100) : 0; });
+            return plan.reduce((a, b) => a + b, 0) === need;
+        }
+        function processSKUWorkbook(workbook) {
+            processSKURows(XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]));
+            skuTierMap = {};
+            const tierSheet = workbook.SheetNames.slice(1).find(n => /ราคาตามจำนวน|ราคาพิเศษ|tier/i.test(n));
+            if (!tierSheet) return;
+            const pick = (row, re) => { const key = Object.keys(row).find(c => re.test(String(c).trim())); return key ? row[key] : undefined; };
+            XLSX.utils.sheet_to_json(workbook.Sheets[tierSheet]).forEach(row => {
+                const name = pick(row, /^(สินค้า|ชื่อสินค้า|name|sku)/i);
+                const min = parseFloat(pick(row, /ซื้อตั้งแต่|ขั้นต่ำ|จำนวน|min/i));
+                const price = parseFloat(pick(row, /ราคา|price/i));
+                if (!name || !(min > 0) || !(price > 0)) return;
+                const k = skuKey(name);
+                (skuTierMap[k] = skuTierMap[k] || []).push({ min, price });
+            });
+        }
 
         function getUnitPriceStrict(itemName) {
             if (!itemName) return 0;
@@ -400,9 +478,16 @@
 
         function processSKURows(rows) {
             skuPriceMap = {};
+            skuMetaMap = {};
             rows.forEach(row => {
                 const price = parseFloat(row['ราคา'] || row['Price'] || row['ราคาต่อหน่วย'] || row['UnitPrice'] || 0);
 
+                const flagRaw = row['ลดประจำ'];
+                const flag = flagRaw != null && String(flagRaw).trim() !== '' && !/^(n|no|0|false|ไม่)$/i.test(String(flagRaw).trim());
+                const special = parseFloat(row['ราคาลดประจำ']);
+                const meta = { recurring: flag, specialPrice: special > 0 ? special : 0 };
+                [row['Name'], row['name'], row['ชื่อสินค้า'], row['SKU'], row['name 2'], row['Name 2'], row['ชื่อสินค้า 2'], row['ชื่อสินค้า2']]
+                    .forEach(n => { if (n && (meta.recurring || meta.specialPrice)) skuMetaMap[skuKey(n)] = meta; });
                 if (!isNaN(price) && price > 0) {
                     const name1 = row['Name'] || row['name'] || row['ชื่อสินค้า'] || row['SKU'];
                     if (name1) {
@@ -429,10 +514,8 @@
                         const arrayBuffer = await response.arrayBuffer();
                         const data = new Uint8Array(arrayBuffer);
                         const workbook = XLSX.read(data, {type: 'array'});
-                        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                        const rows = XLSX.utils.sheet_to_json(sheet);
-
-                        processSKURows(rows);
+                        processSKUWorkbook(workbook);
+                        if (billsData.length) { recalculatePrices(); renderApp(); }
 
                         statusDiv.className = "text-[11px] p-2 bg-emerald-50 text-emerald-700 font-medium rounded-lg border border-emerald-200 mb-2 flex items-center justify-between";
                         statusDiv.innerHTML = `<span><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> โหลดราคาจากไฟล์ฝัง (${filename}) สำเร็จ</span>`;
@@ -532,6 +615,7 @@
 
                     const excelTotal = parseFloat(String(row['ยอดเงิน(บาท)'] || row['ยอดเงิน'] || 0).replace(/,/g, '')) || 0;
                     const shipping = parseFloat(String(row['ค่าจัดส่ง(บาท)'] || row['ค่าจัดส่ง'] || 0).replace(/,/g, '')) || 0;
+                    const excelDiscount = parseFloat(String(row['ส่วนลด(บาท)'] || row['ส่วนลด'] || 0).replace(/,/g, '')) || 0;
 
                     const itemsStr = String(row['สินค้า (จำนวนชิ้น)'] || row['รายการสินค้า'] || '').trim();
                     let items = [];
@@ -573,6 +657,7 @@
                             shipping: shipping,
                             items: items,
                             excelTotal: excelTotal,
+                            excelDiscount: excelDiscount,
                             payMethod: payMethod,
                             isPaid: isPaid,
                             discountAmount: discountAmount,
@@ -602,10 +687,7 @@
             reader.onload = function(e) {
                 const data = new Uint8Array(e.target.result);
                 const workbook = XLSX.read(data, {type: 'array'});
-                const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                const rows = XLSX.utils.sheet_to_json(sheet);
-
-                processSKURows(rows);
+                processSKUWorkbook(workbook);
 
                 // อัปเดตราคาจากตารางใหม่
                 recalculatePrices();
@@ -654,6 +736,7 @@
                 bill.items.forEach(item => {
                     if (item.basePrice === undefined) item.price = getUnitPriceStrict(item.name);
                 });
+
                 const subtotal = bill.items.reduce((sum, item) => sum + (Math.round(item.qty * item.price * 100)/100), 0);
                 bill.calculatedGrandTotal = subtotal + bill.shipping;
                 if (Math.round((bill.calculatedGrandTotal - bill.excelTotal) * 100) !== 0) {
@@ -729,11 +812,14 @@
                 if (bill.edited) {
                     const valid = Number.isFinite(bill.excelTotal) && Number.isFinite(totals.grandTotal) && !bill.hasDiscount && bill.items.every(item => Number.isFinite(item.price) && item.price > 0 && Number.isFinite(item.qty) && item.qty > 0) && Number.isFinite(bill.shipping) && bill.shipping >= 0;
                     badgeHTML += valid
-                        ? '<span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1" title="ยอดคำนวณตรงกับ Excel และมีราคาสินค้าครบ">✓ ยอดตรง</span>'
+                        ? '<span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1" title="ยอดคำนวณตรงกับ MyOrder และมีราคาสินค้าครบ">✓ ยอดตรง</span>'
                         : '<span class="inline-block bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1" title="ยอดยังไม่ตรงหรือข้อมูลราคาไม่สมบูรณ์">⚠ ต้องตรวจแก้</span>';
                 }
                 if (bill.hasDiscount) {
                     badgeHTML += `<span class="bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1.5">${totals.grandTotal >= bill.excelTotal ? 'ลด' : 'ขาด'} ฿${formatMoney(bill.discountAmount)}</span>`;
+                }
+                if (bill.hasDiscount && totals.grandTotal > bill.excelTotal && tierMatches(bill.items, bill.shipping, bill.excelTotal)) {
+                    badgeHTML += `<span class="inline-block bg-amber-100 text-amber-900 font-bold px-1.5 py-0.5 rounded text-[10px] mr-1" title="ใช้ราคาตามจำนวนแล้วยอดตรงกับ MyOrder พอดี เปิดบิลเพื่อยืนยัน">💡 รอยืนยัน</span>`;
                 }
                 const missing = missingPriceItems(bill);
                 if (missing.length) {
@@ -819,7 +905,7 @@
             let paymentBadge = '';
             if (bill.hasDiscount) {
                 const payText = bill.isPaid ? ` (โอนผ่าน ${bill.payMethod})` : '';
-                paymentBadge = `<span class="inline-block bg-red-500 text-white font-bold px-3 py-1 rounded text-xs shadow-sm">⚠️ ${totals.grandTotal >= bill.excelTotal ? 'ออเดอร์นี้มีส่วนลด' : 'ยอดคำนวณต่ำกว่า Excel'} ${formatMoney(bill.discountAmount)} บาท${payText} (ยอดจัดเก็บ: ${formatMoney(bill.excelTotal)} B)</span>`;
+                paymentBadge = `<span class="inline-block bg-red-500 text-white font-bold px-3 py-1 rounded text-xs shadow-sm">⚠️ ${totals.grandTotal >= bill.excelTotal ? 'ออเดอร์นี้มีส่วนลด' : 'ยอดคำนวณต่ำกว่า MyOrder'} ${formatMoney(bill.discountAmount)} บาท${payText} (ยอดจัดเก็บ: ${formatMoney(bill.excelTotal)} B)</span>`;
             } else if (bill.isPaid) {
                 paymentBadge = `<span class="inline-block bg-emerald-500 text-white font-bold px-3 py-1 rounded text-xs shadow-sm">✓ จ่ายเงินแล้ว (โอนผ่าน ${bill.payMethod})</span>`;
             } else {
@@ -1038,19 +1124,22 @@
         function addProductRow(name = '', qty = 1, price = 0, adjustment = 0) {
             const container = document.getElementById('modalItemsContainer');
             const cardDiv = document.createElement('div');
-            cardDiv.className = 'item-row bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col items-stretch gap-2';
+            cardDiv.className = 'item-row bg-white px-2 py-1.5 rounded-lg border border-slate-200';
             cardDiv.innerHTML = `
-                <div class="flex gap-2 items-center"><input type="text" class="item-name flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-medium" placeholder="ชื่อสินค้า" oninput="calculateModalTotal()"><button type="button" onclick="removeProductRow(this)" class="p-2 text-red-600" title="ลบสินค้า"><i class="fa-solid fa-trash"></i></button></div>
-                <div class="missing-price-label hidden">⚠ ไม่มีราคาเดิม — กรุณาตรวจสอบสินค้านี้</div>
-                <div class="grid grid-cols-3 gap-2">
-                    <label class="text-xs text-slate-600">จำนวน<input type="number" min="1" value="${qty}" oninput="calculateModalTotal()" class="item-qty w-full border rounded-lg p-2 mt-1"></label>
-                    <label class="text-xs text-slate-600">ราคาเดิม/ชิ้น<input type="number" min="0" step="0.01" value="${price}" oninput="calculateModalTotal()" class="item-price w-full border rounded-lg p-2 mt-1"></label>
-                    <label class="text-xs text-slate-600"><span class="item-adjust-label">ส่วนลดรวม</span><input type="number" min="0" step="0.01" class="item-adjust w-full border-2 rounded-lg p-2 mt-1" oninput="calculateModalTotal()"></label>
+                <div class="item-grid">
+                    <label style="grid-area:name" class="min-w-0"><span class="mobile-cap">สินค้า</span><input type="text" class="item-name font-medium" placeholder="ชื่อสินค้า" oninput="calculateModalTotal()"></label>
+                    <label style="grid-area:qty"><span class="mobile-cap">จำนวน</span><input type="number" min="1" value="${qty}" oninput="calculateModalTotal()" class="item-qty"></label>
+                    <label style="grid-area:price"><span class="mobile-cap">ราคา/ชิ้น</span><input type="number" min="0" step="0.01" value="${price}" oninput="calculateModalTotal()" class="item-price"></label>
+                    <label style="grid-area:adj"><span class="mobile-cap item-adjust-label">ส่วนลดรวม</span><input type="number" min="0" step="0.01" class="item-adjust" placeholder="0" oninput="calculateModalTotal()"></label>
+                    <button type="button" style="grid-area:fill" class="fill-btn justify-self-center w-8 h-8 rounded-md text-slate-500 border border-slate-200 hover:bg-slate-100 hover:text-slate-800" onclick="allocateRemaining(this)"><i class="fa-solid fa-wand-magic-sparkles text-xs"></i></button>
+                    <div style="grid-area:total" class="text-right"><span class="mobile-cap">รวม</span><b class="item-row-total text-sm text-slate-900 whitespace-nowrap"></b></div>
+                    <button type="button" style="grid-area:del" onclick="removeProductRow(this)" class="justify-self-end p-1.5 text-slate-400 hover:text-red-600" title="ลบสินค้า"><i class="fa-solid fa-trash"></i></button>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs"><div>ราคาใหม่/ชิ้น <b class="item-new-price text-slate-900"></b> · รวม <b class="item-row-total"></b></div><button type="button" class="allocate-btn border rounded-lg px-3 py-2 font-semibold disabled:opacity-40" onclick="allocateRemaining(this)"></button></div>
-                <div class="item-error text-red-700 text-xs hidden"></div>`;
+                <div class="item-hint flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-1 text-xs" hidden><span class="item-hint-text min-w-0"></span><button type="button" class="allocate-btn" onclick="allocateRemaining(this)"></button></div>
+                <div class="item-error text-red-700 text-xs mt-1 hidden"></div>`;
             cardDiv.querySelector('.item-name').value = name;
-            cardDiv.querySelector('.item-adjust').value = Math.abs(adjustment);
+            const adj = Math.abs(adjustment);
+            cardDiv.querySelector('.item-adjust').value = adj ? adj : '';
             container.appendChild(cardDiv);
             calculateModalTotal();
         }
@@ -1091,38 +1180,96 @@
             const over = Math.abs(allocated) > Math.abs(required);
             return {entries, bill, base, total, target, required, allocated, remaining:required-allocated, valid:valid&&!over&&entries.length>0, over, direction};
         }
+        function discountHints(st) {
+            const none = st.entries.map(() => ({ suggested: false, setAdj: 0 }));
+            if (!st.bill || st.direction < 0) return { hints: none, sum: 0, allExact: false };
+            const hints = st.entries.map(e => {
+                const name = e.row.querySelector('.item-name').value;
+                const cand = e.qty > 0 && e.price > 0 ? tierFor(name, e.qty) : null;
+                if (cand && cand.price < e.price) {
+                    const setAdj = cents((e.price - cand.price) * e.qty);
+                    const text = `ซื้อ ${cand.min} ชิ้นขึ้นไป ราคา ${formatMoney(cand.price)} ฿`;
+                    return { suggested: true, setAdj, price: cand.price, text };
+                }
+                return { suggested: false, setAdj: 0 };
+            });
+            const sum = hints.reduce((a, h) => a + h.setAdj, 0);
+            const allExact = sum > 0 && sum === st.required;
+            hints.forEach(h => { if (allExact && h.setAdj) h.text = '✓ ' + h.text; });
+            return { hints, sum, allExact };
+        }
+        function applyTierAll() {
+            const st = allocationState(), d = discountHints(st);
+            st.entries.forEach((e, i) => { if (d.hints[i].setAdj) e.row.querySelector('.item-adjust').value = d.hints[i].setAdj / 100; });
+            calculateModalTotal();
+        }
         function calculateModalTotal() {
             const st = allocationState();
             const inc = st.direction < 0;
             const action = inc ? 'เพิ่ม' : 'ลด';
-            st.entries.forEach(e => {
-                const row=e.row, input=row.querySelector('.item-adjust'), btn=row.querySelector('.allocate-btn');
+            const canAllocate = !!st.bill && !st.over && st.remaining !== 0 && Math.sign(st.remaining) === st.direction;
+            const d = discountHints(st), hints = d.hints;
+            const tierBtn = document.getElementById('applyTierBtn');
+            const currentTierAdj = st.entries.reduce((a, e, i) => a + (hints[i].setAdj ? e.adj : 0), 0);
+            const showTier = !!st.bill && d.sum > 0 && d.sum <= st.required && currentTierAdj !== d.sum;
+            tierBtn.classList.toggle('hidden', !showTier);
+            tierBtn.textContent = d.allExact ? `💡 ใช้ราคาตามจำนวน (ตรงพอดี ฿${formatMoney(d.sum / 100)})` : `💡 ใช้ราคาตามจำนวน (ลด ฿${formatMoney(d.sum / 100)})`;
+            const remainText = '฿' + formatMoney(Math.abs(st.remaining) / 100);
+            document.getElementById('adjHead').textContent = inc ? 'เพิ่มราคารวม' : 'ส่วนลดรวม';
+            st.entries.forEach((e, i) => {
+                const row = e.row, h = hints[i];
+                const input = row.querySelector('.item-adjust'), btn = row.querySelector('.allocate-btn');
                 const missingBase = !Number.isFinite(e.price) || e.price <= 0;
+                const suggested = canAllocate && h.suggested;
                 row.classList.toggle('missing-base-price', missingBase);
-                row.querySelector('.missing-price-label').classList.toggle('hidden', !missingBase);
-                row.querySelector('.item-adjust-label').textContent=inc?'เพิ่มราคารวม':'ส่วนลดรวม';
-                input.className='item-adjust w-full border-2 rounded-lg p-2 mt-1 '+(inc?'border-blue-300':'border-red-300');
-                input.disabled=!st.bill;
-                row.querySelector('.item-new-price').textContent=formatMoney(e.newPrice)+' ฿';
-                row.querySelector('.item-row-total').textContent=formatMoney(e.net/100)+' ฿';
-                const err=row.querySelector('.item-error'); err.textContent=e.error; err.classList.toggle('hidden',!e.error);
-                btn.textContent=action+'ที่เหลือ ฿'+formatMoney(Math.abs(st.remaining)/100);
-                btn.className='allocate-btn border rounded-lg px-3 py-2 font-semibold disabled:opacity-40 '+(inc?'bg-blue-50 text-blue-700 border-blue-300':'bg-red-50 text-red-700 border-red-300');
-                btn.disabled=!st.bill||st.over||st.remaining===0||Math.sign(st.remaining)!==st.direction||(!inc&&e.net<st.remaining);
+                row.classList.toggle('suggested-row', suggested);
+                row.querySelector('.item-adjust-label').textContent = inc ? 'เพิ่มราคารวม' : 'ส่วนลดรวม';
+                input.disabled = !st.bill;
+                input.classList.toggle('adj-dec', e.adj !== 0 && !inc);
+                input.classList.toggle('adj-inc', e.adj !== 0 && inc);
+                row.querySelector('.item-row-total').textContent = formatMoney(e.net / 100) + ' ฿';
+                const parts = [];
+                if (missingBase) parts.push('<span class="text-amber-800 font-semibold">⚠ ไม่มีราคาใน SKU — กรอกราคาเอง</span>');
+                if (suggested) parts.push(`<span class="text-amber-800 font-semibold">💡 ${h.text}</span>`);
+                if (e.adj !== 0 && e.qty > 0) parts.push(`<span class="text-slate-600">ราคาใหม่ <b class="text-slate-900">${formatMoney(e.newPrice)} ฿</b>/ชิ้น</span>`);
+                const btnOk = canAllocate && (inc || e.net >= st.remaining);
+                const tierDelta = h.setAdj ? h.setAdj - e.adj : 0;
+                const tierOk = !!h.setAdj && canAllocate && tierDelta > 0 && tierDelta <= st.remaining;
+                const rowBtnOk = h.setAdj ? tierOk : btnOk;
+                btn.hidden = !(rowBtnOk && suggested);
+                btn.disabled = !rowBtnOk;
+                btn.dataset.setAdj = h.setAdj ? String(h.setAdj) : '';
+                btn.textContent = h.setAdj ? `ใช้ราคา ${formatMoney(h.price)} ฿ (ลด ฿${formatMoney(h.setAdj / 100)})` : `${action}ที่ตัวนี้ ${remainText}`;
+                btn.className = 'allocate-btn ml-auto rounded-md font-semibold whitespace-nowrap px-3 py-1.5 text-white shadow-sm ' + (inc ? 'bg-blue-600 hover:bg-blue-700' : 'bg-amber-500 hover:bg-amber-600');
+                const fill = row.querySelector('.fill-btn');
+                fill.disabled = !btnOk;
+                fill.style.visibility = btnOk && !suggested ? 'visible' : 'hidden';
+                fill.title = `${action}ที่เหลือ ${remainText} ที่สินค้าตัวนี้`;
+                row.querySelector('.item-hint-text').innerHTML = parts.join('<span class="text-slate-300 mx-1">·</span>');
+                row.querySelector('.item-hint').hidden = !parts.length && !(rowBtnOk && suggested);
+                const err = row.querySelector('.item-error'); err.textContent = e.error; err.classList.toggle('hidden', !e.error);
             });
-            document.getElementById('formTotal').value=st.total/100;
-            let panel=document.getElementById('allocationSummary');
-            if(!panel){panel=document.createElement('div');panel.id='allocationSummary';panel.className='grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 mb-2';document.getElementById('modalItemsContainer').before(panel);}
-            panel.hidden=!st.bill; panel.style.display=st.bill?'grid':'none';
-            panel.innerHTML=`<div><div class="text-xs text-slate-500">ยอดจริงจาก Excel</div><b class="text-xl">฿${formatMoney(st.target/100)}</b></div><div><div class="text-xs text-slate-500">${st.over?'จัดสรรเกิน':inc?'ต้องเพิ่มอีก':'ส่วนลดที่เหลือ'}</div><b class="text-xl ${st.over?'text-red-700':st.remaining===0?'text-green-700':inc?'text-blue-700':'text-red-700'}">฿${formatMoney(Math.abs(st.remaining)/100)}</b></div>`;
-            const status=document.getElementById('stickyBillStatus');
-            status.textContent=st.over?'จัดสรรเกินกำหนด':!st.valid?'กรุณาตรวจสอบข้อมูล':!st.bill?'':st.remaining===0?'✓ ยอดตรงกับ Excel แล้ว':'ยังต้อง'+action+'อีก '+formatMoney(Math.abs(st.remaining)/100)+' บาท';
-            status.className='text-xs font-semibold '+(st.valid&&st.remaining===0?'text-green-700':'text-red-700');
-            const save=document.querySelector('button[onclick="saveBillData()"]');save.disabled=!st.valid;save.classList.toggle('opacity-50',!st.valid);
+            const totalEl = document.getElementById('formTotal');
+            totalEl.textContent = '฿' + formatMoney(st.total / 100);
+            totalEl.className = 'font-bold text-xl ' + (st.bill && st.remaining === 0 && st.valid ? 'text-green-700' : 'text-slate-900');
+            document.getElementById('formTarget').textContent = st.bill ? `→ ยอดจาก MyOrder ฿${formatMoney(st.target / 100)}` : '';
+            const exDisc = st.bill && st.bill.excelDiscount;
+            document.getElementById('formExcelDiscount').textContent = exDisc ? `MyOrder ระบุส่วนลดบิลนี้ ฿${formatMoney(exDisc)}` : '';
+            const status = document.getElementById('stickyBillStatus');
+            let txt = '', cls = 'bg-red-50 text-red-700 border-red-200';
+            if (st.bill && st.over) txt = 'จัดสรรเกิน ฿' + formatMoney(Math.abs(st.allocated - st.required) / 100);
+            else if (!st.valid) txt = 'กรุณาตรวจสอบข้อมูล';
+            else if (st.bill && st.remaining === 0) { txt = '✓ ยอดตรงกับ MyOrder'; cls = 'bg-green-50 text-green-700 border-green-200'; }
+            else if (st.bill) { txt = (inc ? 'ต้องเพิ่มอีก ' : 'เหลือลด ') + remainText; if (inc) cls = 'bg-blue-50 text-blue-700 border-blue-200'; }
+            status.textContent = txt;
+            status.className = txt ? 'text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg border text-right ' + cls : '';
+            const save = document.querySelector('button[onclick="saveBillData()"]'); save.disabled = !st.valid; save.classList.toggle('opacity-50', !st.valid);
         }
         function allocateRemaining(btn){
             const st=allocationState(); if(btn.disabled||!st.bill)return;
             const input=btn.closest('.item-row').querySelector('.item-adjust');
+            if(!input)return;
+            if(btn.dataset.setAdj){input.value=Number(btn.dataset.setAdj)/100;calculateModalTotal();return;}
             input.value=(cents(Number(input.value))+Math.abs(st.remaining))/100;calculateModalTotal();
         }
 
@@ -1139,7 +1286,7 @@
 
             const st = allocationState();
             if (!st.valid) { alert('กรุณาแก้ไขการจัดสรรให้ถูกต้อง'); return; }
-            if (st.bill && st.remaining !== 0 && !confirm('ยอดยังไม่ตรงกับ Excel ต้องการบันทึกเพื่อกลับมาตรวจแก้ภายหลังหรือไม่?')) return;
+            if (st.bill && st.remaining !== 0 && !confirm('ยอดยังไม่ตรงกับ MyOrder ต้องการบันทึกเพื่อกลับมาตรวจแก้ภายหลังหรือไม่?')) return;
             const items = [];
             const rows = document.querySelectorAll('#modalItemsContainer .item-row');
             rows.forEach(row => {
@@ -1233,6 +1380,15 @@
         updateHeaderHeight();
         if (typeof ResizeObserver !== 'undefined') new ResizeObserver(updateHeaderHeight).observe(headerElement);
         window.addEventListener('resize', updateHeaderHeight);
+        // กันเลื่อนเมาส์แล้วตัวเลขเปลี่ยน: ถ้าเลื่อนขณะอยู่ในช่องตัวเลข ให้ออกจากช่องแล้วเลื่อนหน้าแทน
+        document.addEventListener('wheel', e => {
+            const t = e.target;
+            if (t instanceof HTMLInputElement && t.type === 'number' && document.activeElement === t) t.blur();
+        }, { passive: true });
+        document.addEventListener('keydown', e => {
+            const t = e.target;
+            if (t instanceof HTMLInputElement && t.type === 'number' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) e.preventDefault();
+        });
         window.onload = function() {
             loadEmbeddedSKUFile();
             renderApp();
